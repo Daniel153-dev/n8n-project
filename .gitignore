@@ -1,0 +1,16 @@
+# Secrets et credentials
+.env
+*.json
+!package.json
+credentials/
+service-account*.json
+.google/
+.obsidian/workspace*
+.obsidian/workspace.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Obsidian cache
+.obsidian/cache/

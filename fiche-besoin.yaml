@@ -1,0 +1,20 @@
+destinataire: "RSSI de l'école"
+decision_visee: "Corriger avant l'échéance, dans l'ordre du risque"
+perimetre:
+  - Drupal
+  - TYPO3
+  - GeoServer
+  - Apache
+  - nginx
+  - PHP
+mots_cles:
+  - RCE
+  - unauthenticated
+  - exploited
+  - ransomware
+exclusions:
+  - "Produits absents du parc"
+  - "Preuves de concept non confirmées"
+frequence: "Quotidienne, alerte immédiate si produit du parc"
+livrable: "Brief hebdomadaire le lundi + alerte si urgent"
+revue: "Tous les trois mois avec le RSSI"

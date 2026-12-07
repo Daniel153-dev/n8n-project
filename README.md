@@ -1,0 +1,19 @@
+# Veille : vulnérabilités exploitées touchant le parc web
+
+Sujet : vulnérabilités exploitées qui touchent un parc donné (Drupal, TYPO3, GeoServer, Apache, nginx, PHP).
+Destinataire : RSSI de l'école.
+
+## Schéma de la chaîne
+
+Sources (RSS, API, pages) → n8n (collecte, filtre, dédoublonne, classe avec l'IA) → Telegram (urgents)
+→ Google Sheets (registre) ← qualification manuelle
+→ veille/semaine-AAAA-MM-JJ.json (export lundi)
+→ Hermes (cron + skill) → fiches Obsidian + brouillons/brief-AAAA-MM-JJ.md
+→ relecture → valides/
+→ n8n → Notion (base Briefs + page Radar) → « brief publié »
+
+## Mode d'emploi
+
+- n8n monté sur `./veille-vulnerabilites-parc-web:/home/node/veille`
+- Secrets dans `.env` (voir `.env.example`), jamais committés.
+- Briefs publiés uniquement après déplacement dans `valides/`.
