@@ -19,6 +19,14 @@ Sources (RSS, API, pages) → n8n (collecte, filtre, dédoublonne, classe avec l
 - Credential n8n : `OpenRouter` (Base URL: https://openrouter.ai/api/v1)
 - Clé API : dans `.env` (variable `OPENROUTER_API_KEY`)
 
+## Alertes Telegram
+
+- Bot : `@veille_vuln_bot` (créé via `@BotFather`)
+- Groupe cible : **Alertes veille vulnérabilités** (bot ajouté comme administrateur)
+- Credential n8n : `Telegram API`
+- Variables dans `.env` : `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID` (jamais committées)
+- Envoi validé depuis n8n via le nœud **Telegram** (`Send Message`)
+
 ## Mode d'emploi
 
 - n8n monté sur `./veille-vulnerabilites-parc-web:/home/node/veille`
