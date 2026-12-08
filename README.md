@@ -12,6 +12,13 @@ Sources (RSS, API, pages) → n8n (collecte, filtre, dédoublonne, classe avec l
 → relecture → valides/
 → n8n → Notion (base Briefs + page Radar) → « brief publié »
 
+## Modèle LLM
+
+- Fournisseur : OpenRouter
+- Modèle : `openai/gpt-4o-mini`
+- Credential n8n : `OpenRouter` (Base URL: https://openrouter.ai/api/v1)
+- Clé API : dans `.env` (variable `OPENROUTER_API_KEY`)
+
 ## Mode d'emploi
 
 - n8n monté sur `./veille-vulnerabilites-parc-web:/home/node/veille`
