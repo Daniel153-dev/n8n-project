@@ -173,7 +173,7 @@
     },
     {
       "parameters": {
-        "functionCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const json = item.json;\n  \n  // Normaliser selon la source\n  let title, link, source, published, cve_ids = [];\n  \n  if (json.vulnerabilities) { // CISA KEV\n    for (const vuln of json.vulnerabilities) {\n      results.push({\n        title: vuln.vulnerabilityName || `CVE-${vuln.cveID}`,\n        link: `https://nvd.nist.gov/vuln/detail/CVE-${vuln.cveID}`,\n        source: 'CISA KEV',\n        published: vuln.dateAdded,\n        cve_id: vuln.cveID\n      });\n    }\n  } else if (json.vulnerabilities) { // NVD\n    for (const vuln of json.vulnerabilities) {\n      const cve = vuln.cve;\n      results.push({\n        title: cve.descriptions?.[0]?.value || cve.id,\n        link: `https://nvd.nist.gov/vuln/detail/${cve.id}`,\n        source: 'NVD',\n        published: cve.published,\n        cve_id: cve.id\n      });\n    }\n  } else if (json.items) { // RSS feeds\n    for (const entry of json.items) {\n      results.push({\n        title: entry.title,\n        link: entry.link,\n        source: entry.source || 'RSS',\n        published: entry.pubDate || entry.isoDate,\n        cve_id: (entry.title.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (Array.isArray(json)) { // GitHub advisories\n    for (const adv of json) {\n      results.push({\n        title: adv.summary || adv.title,\n        link: adv.html_url || adv.url,\n        source: 'GitHub Advisory',\n        published: adv.published_at || adv.created_at,\n        cve_id: (adv.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (json.title) { // Single entry\n    results.push({\n      title: json.title,\n      link: json.link,\n      source: json.source || 'Unknown',\n      published: json.published || json.pubDate,\n      cve_id: (json.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n    });\n  }\n}\n\nreturn results.map(r => ({ json: r }));"
+        "functionCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const json = item.json;\n  \n  if (json.vulnerabilities) { // CISA KEV\n    for (const vuln of json.vulnerabilities) {\n      results.push({\n        title: vuln.vulnerabilityName || `CVE-${vuln.cveID}`,\n        link: `https://nvd.nist.gov/vuln/detail/CVE-${vuln.cveID}`,\n        source: 'CISA KEV',\n        published: vuln.dateAdded,\n        cve_id: vuln.cveID\n      });\n    }\n  } else if (json.vulnerabilities) { // NVD\n    for (const vuln of json.vulnerabilities) {\n      const cve = vuln.cve;\n      results.push({\n        title: cve.descriptions?.[0]?.value || cve.id,\n        link: `https://nvd.nist.gov/vuln/detail/${cve.id}`,\n        source: 'NVD',\n        published: cve.published,\n        cve_id: cve.id\n      });\n    }\n  } else if (json.items) { // RSS feeds\n    for (const entry of json.items) {\n      results.push({\n        title: entry.title,\n        link: entry.link,\n        source: entry.source || 'RSS',\n        published: entry.pubDate || entry.isoDate,\n        cve_id: (entry.title.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (Array.isArray(json)) { // GitHub advisories\n    for (const adv of json) {\n      results.push({\n        title: adv.summary || adv.title,\n        link: adv.html_url || adv.url,\n        source: 'GitHub Advisory',\n        published: adv.published_at || adv.created_at,\n        cve_id: (adv.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (json.title) { // Single entry\n    results.push({\n      title: json.title,\n      link: json.link,\n      source: json.source || 'Unknown',\n      published: json.published || json.pubDate,\n      cve_id: (json.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n    });\n  }\n}\n\nreturn results.map(r => ({ json: r }));"
       },
       "id": "normalize-items",
       "name": "Normalize Items",
@@ -334,59 +334,129 @@
       ]
     },
     "CISA KEV (JSON)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "NVD API (24h)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 1 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 1 }
+        ]
+      ]
     },
     "CERT-FR (RSS)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 2 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 2 }
+        ]
+      ]
     },
     "Drupal Security (RSS)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 3 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 3 }
+        ]
+      ]
     },
     "TYPO3 Security (RSS)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 4 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 4 }
+        ]
+      ]
     },
     "GeoServer GitHub Advisories": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 5 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 5 }
+        ]
+      ]
     },
     "PHP Security (RSS)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 6 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 6 }
+        ]
+      ]
     },
     "Apache HTTPD (page)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 7 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 7 }
+        ]
+      ]
     },
     "nginx (page)": {
-      "main": [{ "node": "Merge All Sources", "type": "main", "index": 8 }]
+      "main": [
+        [
+          { "node": "Merge All Sources", "type": "main", "index": 8 }
+        ]
+      ]
     },
     "Merge All Sources": {
-      "main": [{ "node": "Normalize Items", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Normalize Items", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "Normalize Items": {
-      "main": [{ "node": "Classify with OpenAI (OpenRouter)", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Classify with OpenAI (OpenRouter)", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "Classify with OpenAI (OpenRouter)": {
-      "main": [{ "node": "Parse AI Output", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Parse AI Output", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "Parse AI Output": {
       "main": [
-        { "node": "Filter Urgent", "type": "main", "index": 0 },
-        { "node": "Filter À lire", "type": "main", "index": 0 },
-        { "node": "Filter Hors sujet", "type": "main", "index": 0 }
+        [
+          { "node": "Filter Urgent", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Filter À lire", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Filter Hors sujet", "type": "main", "index": 0 }
+        ]
       ]
     },
     "Filter Urgent": {
-      "main": [{ "node": "Telegram Alerte Urgent", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Telegram Alerte Urgent", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "Filter À lire": {
-      "main": [{ "node": "Deduplicate by Link", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Deduplicate by Link", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "Filter Hors sujet": {
-      "main": [{ "node": "Deduplicate by Link", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Deduplicate by Link", "type": "main", "index": 0 }
+        ]
+      ]
     },
     "Deduplicate by Link": {
-      "main": [{ "node": "Google Sheets Registre", "type": "main", "index": 0 }]
+      "main": [
+        [
+          { "node": "Google Sheets Registre", "type": "main", "index": 0 }
+        ]
+      ]
     }
   },
   "active": false,
