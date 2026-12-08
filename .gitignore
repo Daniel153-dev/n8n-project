@@ -2,6 +2,7 @@
 .env
 *.json
 !package.json
+!n8n/*.json
 credentials/
 service-account*.json
 .google/
