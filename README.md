@@ -13,6 +13,15 @@ Sources (RSS, API, pages) → n8n (collecte, filtre, dédoublonne, classe avec l
 - Credential n8n : OpenRouter (Base URL: https://openrouter.ai/api/v1)
 - Clé API : dans .env (variable OPENROUTER_API_KEY)
 
+## Google Sheets Registre
+
+- Projet GCP : `veille-vulnerabilites`
+- Compte de service : `n8n-veille@veille-vulnerabilites.iam.gserviceaccount.com`
+- Credential n8n : `Google Sheets Service Account`
+- **Sheet ID** : `1BkNebsZAgmoMv_gOuRRmjbkhmPSaPEMiqOZWhxAGaJY`
+- URL : https://docs.google.com/spreadsheets/d/1BkNebsZAgmoMv_gOuRRmjbkhmPSaPEMiqOZWhxAGaJY/edit
+- Colonnes : date, source, titre, lien, categorie_ia, score, decision, commentaire
+
 ## Alertes Telegram
 
 - Bot : @veille_vuln_bot (créé via @BotFather)
