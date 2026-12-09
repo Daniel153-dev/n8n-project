@@ -75,3 +75,31 @@ Documentation de la configuration Notion utilisée par le workflow **n8n-veille*
 ### Ressource Notion supplémentaire relevée
 
 - **Autre ID / lien :** `3ffaa323058a814f833bd7fda115f0d9` (`https://app.notion.com/p/3ffaa323058a814f833bd7fda115f0d9?v=3ffaa323058a815a8bf9000c8a6bd200`) — *à rattacher ou préciser si cela correspond à une vue/base secondaire de votre workflow.*
+## Hermes : planification hebdomadaire (brief-veille)
+
+Le brief est généré chaque lundi à 8h par une tâche planifiée Hermes qui applique la compétence `brief-veille` (`hermes/skills/brief-veille/SKILL.md`).
+
+### Commande (à lancer sur la machine hôte)
+
+```powershell
+hermes cron create "0 8 * * 1" "Applique la compétence brief-veille au fichier veille/semaine-*.json le plus récent : mets à jour coffre/ et écris le brouillon dans brouillons/." --skill brief-veille --name brief-hebdo --workdir "C:\chemin\vers\n8n-project" --deliver local
+```
+
+- `0 8 * * 1` : tous les lundis à 8h00.
+- `--workdir` : chemin absolu du dépôt, à adapter à la machine hôte.
+- `--deliver local` : la sortie reste sur la machine, rien n'est envoyé.
+
+### Vérification
+
+```powershell
+hermes cron list
+hermes cron run brief-hebdo
+```
+
+Test effectué en local sur un export fictif : brouillon créé dans `brouillons/`, fiche créée dans `coffre/`, Notes personnelles intactes. Le job d'essai a ensuite été supprimé (`hermes cron remove brief-hebdo`).
+
+### Limites connues
+
+- Hermes ne propose pas de restriction d'outils propre à un job planifié (`hermes cron edit --help`) : le réglage `hermes tools` est global par plateforme. Le périmètre « lecture et écriture de fichiers uniquement » est donc imposé par les règles du skill et par `--workdir`, pas par Hermes.
+- Chaque exécution démarre une session vierge : tout le contexte doit être dans le skill et dans les fichiers.
+- Le brouillon doit être relu par un humain avant tout déplacement dans `valides/`.
