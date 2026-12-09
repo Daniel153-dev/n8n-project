@@ -1,0 +1,95 @@
+{
+  "name": "Export Hebdo - Elements Retenu",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "cronExpression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger (Lundi 07:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "sheetId": "1BkNebsZAgmoMv_gOuRRmjbkhmPSaPEMiqOZWhxAGaJY",
+        "range": "A:H",
+        "options": {
+          "valueRenderMode": "FORMATTED_VALUE"
+        }
+      },
+      "id": "google-sheets-read",
+      "name": "Google Sheets Read Registre",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [500, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": "Google Sheets Service Account"
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst now = new Date();\nconst lastMonday = new Date(now);\nlastMonday.setDate(now.getDate() - ((now.getDay() + 6) % 7));\nlastMonday.setHours(0, 0, 0, 0);\n\nconst filtered = [];\n\nfor (const item of items) {\n  const row = item.json;\n  \n  if (!row.decision || row.decision !== 'retenu') continue;\n  \n  const rowDate = row.date ? new Date(row.date) : null;\n  if (!rowDate || isNaN(rowDate.getTime())) continue;\n  \n  if (rowDate >= lastMonday) {\n    filtered.push({\n      json: {\n        date: row.date,\n        source: row.source,\n        titre: row.titre,\n        lien: row.lien,\n        categorie_ia: row.categorie_ia,\n        score: row.score,\n        decision: row.decision,\n        commentaire: row.commentaire || row.raison || ''\n      }\n    });\n  }\n}\n\nreturn filtered;"
+      },
+      "id": "filter-retenu",
+      "name": "Filter Retenus Cette Semaine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "fileName": "veille/semaine-{{ $now.format('YYYY-MM-DD') }}.json",
+        "dataPropertyName": "data",
+        "options": {
+          "createDirectories": true
+        }
+      },
+      "id": "write-binary-file",
+      "name": "Write Binary File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst jsonString = JSON.stringify(items.map(i => i.json), null, 2);\nreturn [{ json: {}, binary: { data: Buffer.from(jsonString) } }];"
+      },
+      "id": "prepare-binary",
+      "name": "Prepare Binary Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Lundi 07:00)": {
+      "main": [[{ "node": "Google Sheets Read Registre", "type": "main", "index": 0 }]]
+    },
+    "Google Sheets Read Registre": {
+      "main": [[{ "node": "Filter Retenus Cette Semaine", "type": "main", "index": 0 }]]
+    },
+    "Filter Retenus Cette Semaine": {
+      "main": [[{ "node": "Prepare Binary Data", "type": "main", "index": 0 }]]
+    },
+    "Prepare Binary Data": {
+      "main": [[{ "node": "Write Binary File", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "export-hebdo"
+}

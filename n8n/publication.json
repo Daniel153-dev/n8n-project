@@ -1,0 +1,133 @@
+{
+  "name": "Publication Brief - Valides vers Notion + Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "/home/node/veille/valides",
+        "events": ["create"],
+        "options": {
+          "recursive": false
+        }
+      },
+      "id": "local-file-trigger",
+      "name": "Local File Trigger (valides/)",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "filePath": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "read-binary-file",
+      "name": "Read Binary File (.md)",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const content = item.binary?.data?.data?.toString('utf8') || '';\n  const fileName = item.json.name || item.json.path?.split('/').pop() || 'brief.md';\n  \n  // Extraire titre (première ligne # ...)\n  const titleMatch = content.match(/^#\\s+(.+)$/m);\n  const title = titleMatch ? titleMatch[1].trim() : fileName.replace('.md', '');\n  \n  // Extraire semaine (format brief-YYYY-MM-DD.md ou dans le contenu)\n  const weekMatch = fileName.match(/brief-(\\d{4}-\\d{2}-\\d{2})/);\n  const semaine = weekMatch ? weekMatch[1] : new Date().toISOString().split('T')[0];\n  \n  // Compter urgents (lignes dans ## Urgents)\n  const urgentSection = content.split('## Urgents')[1]?.split('##')[0] || '';\n  const urgentLines = urgentSection.match(/^-\\s/mg) || [];\n  const nb_urgents = urgentLines.length;\n  \n  out.push({\n    json: {\n      fileName,\n      title,\n      semaine,\n      nb_urgents,\n      content: content.substring(0, 5000) // limiter pour Notion\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "parse-markdown",
+      "name": "Parse Markdown",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "databaseId": "={{ $credentials.databaseId }}",
+        "properties": {
+          "Titre": {
+            "title": [
+              {
+                "text": {
+                  "content": "={{ $json.title }}"
+                }
+              }
+            ]
+          },
+          "Semaine": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "={{ $json.semaine }}"
+                }
+              }
+            ]
+          },
+          "Nb Urgents": {
+            "number": "={{ $json.nb_urgents }}"
+          },
+          "Lien GitHub": {
+            "url": "https://github.com/Daniel153-dev/n8n-project/blob/main/valides/{{ $json.fileName }}"
+          }
+        }
+      },
+      "id": "notion-create-page",
+      "name": "Notion Create Page (Briefs)",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [1000, 300],
+      "credentials": {
+        "notionApi": "Notion API"
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const notionUrl = item.json?.url || 'URL non disponible';\n  out.push({\n    json: {\n      ...item.json,\n      notion_url: notionUrl,\n      github_url: `https://github.com/Daniel153-dev/n8n-project/blob/main/valides/${item.json.fileName}`\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "prepare-telegram",
+      "name": "Prepare Telegram Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 150]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $credentials.chatId }}",
+        "text": "✅ *Brief publié* — Semaine {{ $json.semaine }}\n\n{{ $json.title }}\n{{ $json.nb_urgents }} urgent(s)\n\n🔗 Notion : {{ $json.notion_url }}\n🔗 GitHub : {{ $json.github_url }}",
+        "parseMode": "Markdown"
+      },
+      "id": "telegram-send",
+      "name": "Telegram Send Notification",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1500, 150],
+      "credentials": {
+        "telegramApi": "Telegram API"
+      }
+    }
+  ],
+  "connections": {
+    "Local File Trigger (valides/)": {
+      "main": [[{ "node": "Read Binary File (.md)", "type": "main", "index": 0 }]]
+    },
+    "Read Binary File (.md)": {
+      "main": [[{ "node": "Parse Markdown", "type": "main", "index": 0 }]]
+    },
+    "Parse Markdown": {
+      "main": [
+        [{ "node": "Notion Create Page (Briefs)", "type": "main", "index": 0 }],
+        [{ "node": "Prepare Telegram Message", "type": "main", "index": 0 }]
+      ]
+    },
+    "Notion Create Page (Briefs)": {
+      "main": [[{ "node": "Prepare Telegram Message", "type": "main", "index": 1 }]]
+    },
+    "Prepare Telegram Message": {
+      "main": [[{ "node": "Telegram Send Notification", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "publication-brief"
+}
