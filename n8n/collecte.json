@@ -15,200 +15,179 @@
       "id": "schedule-trigger",
       "name": "Schedule Trigger (06:00 daily)",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.1,
+      "typeVersion": 1.2,
       "position": [250, 300]
     },
     {
       "parameters": {
         "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "cisa-kev",
       "name": "CISA KEV (JSON)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 100],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?pubStartDate={{$now.minus(1, 'days').format('YYYY-MM-DD')}}T00:00:00.000Z",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "nvd-api",
       "name": "NVD API (24h)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 200],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://www.cert.ssi.gouv.fr/avis/feed/",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "cert-fr",
       "name": "CERT-FR (RSS)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 300],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://www.drupal.org/security/rss.xml",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "drupal-rss",
       "name": "Drupal Security (RSS)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 400],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://typo3.org/security/advisories/rss.xml",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "typo3-rss",
       "name": "TYPO3 Security (RSS)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 500],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://github.com/geoserver/geoserver/security/advisories",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "geoserver-gh",
       "name": "GeoServer GitHub Advisories",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 600],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://www.php.net/feed.atom",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "php-rss",
       "name": "PHP Security (RSS)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 700],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "apache-rss",
       "name": "Apache HTTPD (page)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 800],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "url": "https://nginx.org/en/security_advisories.html",
-        "options": {
-          "responseFormat": "json"
-        }
+        "options": {}
       },
       "id": "nginx-rss",
       "name": "nginx (page)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 4.2,
       "position": [500, 900],
-      "credentials": {}
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "url": "https://api.first.org/data/v1/epss?cve={{$json.cve_id}}",
-        "options": {
-          "responseFormat": "json"
-        }
-      },
-      "id": "epss-api",
-      "name": "EPSS API (enrichment)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
-      "position": [500, 1000],
-      "credentials": {}
-    },
-    {
-      "parameters": {
-        "mode": "merge",
-        "mergeOptions": {
-          "includeSourceOutput": true
-        }
+        "mode": "append",
+        "numberInputs": 9,
+        "options": {}
       },
       "id": "merge-sources",
       "name": "Merge All Sources",
       "type": "n8n-nodes-base.merge",
-      "typeVersion": 2.1,
+      "typeVersion": 3,
       "position": [750, 400]
     },
     {
       "parameters": {
-        "functionCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const json = item.json;\n  \n  if (json.vulnerabilities) { // CISA KEV\n    for (const vuln of json.vulnerabilities) {\n      results.push({\n        title: vuln.vulnerabilityName || `CVE-${vuln.cveID}`,\n        link: `https://nvd.nist.gov/vuln/detail/CVE-${vuln.cveID}`,\n        source: 'CISA KEV',\n        published: vuln.dateAdded,\n        cve_id: vuln.cveID\n      });\n    }\n  } else if (json.vulnerabilities) { // NVD\n    for (const vuln of json.vulnerabilities) {\n      const cve = vuln.cve;\n      results.push({\n        title: cve.descriptions?.[0]?.value || cve.id,\n        link: `https://nvd.nist.gov/vuln/detail/${cve.id}`,\n        source: 'NVD',\n        published: cve.published,\n        cve_id: cve.id\n      });\n    }\n  } else if (json.items) { // RSS feeds\n    for (const entry of json.items) {\n      results.push({\n        title: entry.title,\n        link: entry.link,\n        source: entry.source || 'RSS',\n        published: entry.pubDate || entry.isoDate,\n        cve_id: (entry.title.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (Array.isArray(json)) { // GitHub advisories\n    for (const adv of json) {\n      results.push({\n        title: adv.summary || adv.title,\n        link: adv.html_url || adv.url,\n        source: 'GitHub Advisory',\n        published: adv.published_at || adv.created_at,\n        cve_id: (adv.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (json.title) { // Single entry\n    results.push({\n      title: json.title,\n      link: json.link,\n      source: json.source || 'Unknown',\n      published: json.published || json.pubDate,\n      cve_id: (json.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n    });\n  }\n}\n\nreturn results.map(r => ({ json: r }));"
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const json = item.json || {};\n\n  if (Array.isArray(json.vulnerabilities)) {\n    for (const vuln of json.vulnerabilities) {\n      if (vuln.cveID && vuln.dateAdded) {\n        results.push({\n          title: vuln.vulnerabilityName || `CVE-${vuln.cveID}`,\n          link: `https://nvd.nist.gov/vuln/detail/${vuln.cveID}`,\n          source: 'CISA KEV',\n          published: vuln.dateAdded,\n          cve_id: vuln.cveID\n        });\n      } else if (vuln.cve) {\n        const cve = vuln.cve;\n        results.push({\n          title: cve.descriptions?.[0]?.value || cve.id,\n          link: `https://nvd.nist.gov/vuln/detail/${cve.id}`,\n          source: 'NVD',\n          published: cve.published,\n          cve_id: cve.id\n        });\n      }\n    }\n  } else if (Array.isArray(json.items)) {\n    for (const entry of json.items) {\n      const title = entry.title || 'Sans titre';\n      results.push({\n        title,\n        link: entry.link || '',\n        source: entry.source || 'RSS',\n        published: entry.pubDate || entry.isoDate || new Date().toISOString(),\n        cve_id: (title.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (Array.isArray(json)) {\n    for (const adv of json) {\n      const title = adv.summary || adv.title || 'GitHub Advisory';\n      results.push({\n        title,\n        link: adv.html_url || adv.url || '',\n        source: 'GitHub Advisory',\n        published: adv.published_at || adv.created_at || new Date().toISOString(),\n        cve_id: (title.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n      });\n    }\n  } else if (json.title) {\n    results.push({\n      title: json.title,\n      link: json.link || '',\n      source: json.source || 'Source',\n      published: json.published || json.pubDate || new Date().toISOString(),\n      cve_id: (json.title?.match(/CVE-\\d{4}-\\d{4,}/) || [null])[0]\n    });\n  }\n}\n\nreturn results.map(r => ({ json: r }));"
       },
       "id": "normalize-items",
       "name": "Normalize Items",
-      "type": "n8n-nodes-base.function",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [1000, 400]
     },
     {
       "parameters": {
-        "options": {
-          "systemPrompt": "Tu es un analyste cybersécurité. Classe chaque élément en :\n- \"urgent\" : vulnerability exploitée activement (KEV, ransomware, RCE non-authentifié) sur un produit du parc (Drupal, TYPO3, GeoServer, Apache, nginx, PHP)\n- \"à lire\" : vulnerability pertinente pour le parc mais pas encore exploitée, ou info contexte\n- \"hors sujet\" : hors périmètre (autres produits, PoC non confirmés, bruit)\n\nRéponds UNIQUEMENT en JSON valide : {\"categorie_ia\": \"urgent|à lire|hors sujet\", \"raison\": \"...\"}"
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $credentials.apiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
         },
-        "prompt": "Source: {{ $json.source }}\nTitre: {{ $json.title }}\nLien: {{ $json.link }}\nCVE: {{ $json.cve_id || 'N/A' }}\nDate: {{ $json.published }}\nProduits parc: Drupal, TYPO3, GeoServer, Apache, nginx, PHP\nMots-clés critiques: RCE, unauthenticated, exploited, ransomware, KEV",
-        "model": "openai/gpt-4o-mini",
-        "options": {
-          "temperature": 0.1
-        }
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-4o-mini\",\n  \"temperature\": 0.1,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Tu es un analyste cybersécurité. Classe chaque élément en : urgent, à lire, ou hors sujet. Réponds UNIQUEMENT en JSON valide : {\\\"categorie_ia\\\": \\\"urgent|à lire|hors sujet\\\", \\\"raison\\\": \\\"...\\\"}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Source: {{ $json.source }}\\nTitre: {{ $json.title }}\\nLien: {{ $json.link }}\\nCVE: {{ $json.cve_id || 'N/A' }}\\nDate: {{ $json.published }}\\nProduits parc: Drupal, TYPO3, GeoServer, Apache, nginx, PHP\\nMots-clés critiques: RCE, unauthenticated, exploited, ransomware, KEV\"\n    }\n  ]\n}"
       },
-      "id": "openai-classify",
-      "name": "Classify with OpenAI (OpenRouter)",
-      "type": "n8n-nodes-base.openAi",
-      "typeVersion": 1.2,
+      "id": "openrouter-classify",
+      "name": "Classify with OpenRouter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [1250, 400],
       "credentials": {
-        "openAiApi": "OpenRouter"
+        "httpHeaderAuth": "OpenRouter"
       }
     },
     {
       "parameters": {
-        "functionCode": "const result = $json;\nlet parsed;\ntry {\n  parsed = typeof result.output === 'string' ? JSON.parse(result.output) : result.output;\n} catch (e) {\n  parsed = { categorie_ia: 'à lire', raison: 'Erreur parsing IA' };\n}\nreturn [{ json: { ...$json, ...parsed } }];"
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const d = item.json || {};\n  const rawContent = d.choices?.[0]?.message?.content ?? d.output ?? '';\n  let parsed;\n  try {\n    const cleaned = typeof rawContent === 'string'\n      ? rawContent.replace(/```json|```/gi, '').trim()\n      : rawContent;\n    parsed = typeof cleaned === 'string' ? JSON.parse(cleaned) : cleaned;\n  } catch (e) {\n    parsed = { categorie_ia: 'à lire', raison: 'Erreur parsing IA' };\n  }\n  out.push({ json: { ...d, ...parsed } });\n}\n\nreturn out;"
       },
       "id": "parse-ai-output",
       "name": "Parse AI Output",
-      "type": "n8n-nodes-base.function",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [1500, 400]
     },
     {
@@ -226,8 +205,8 @@
       "id": "filter-urgent",
       "name": "Filter Urgent",
       "type": "n8n-nodes-base.filter",
-      "typeVersion": 1,
-      "position": [1750, 200]
+      "typeVersion": 2,
+      "position": [1750, 150]
     },
     {
       "parameters": {
@@ -244,7 +223,7 @@
       "id": "filter-a-lire",
       "name": "Filter À lire",
       "type": "n8n-nodes-base.filter",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [1750, 400]
     },
     {
@@ -262,8 +241,8 @@
       "id": "filter-hors-sujet",
       "name": "Filter Hors sujet",
       "type": "n8n-nodes-base.filter",
-      "typeVersion": 1,
-      "position": [1750, 600]
+      "typeVersion": 2,
+      "position": [1750, 650]
     },
     {
       "parameters": {
@@ -275,15 +254,26 @@
       "name": "Telegram Alerte Urgent",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [2000, 200],
+      "position": [2000, 150],
       "credentials": {
         "telegramApi": "Telegram API"
       }
     },
     {
       "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst seen = new Set();\nconst unique = [];\nfor (const item of items) {\n  const key = item.json.link || item.json.title || JSON.stringify(item.json);\n  if (!seen.has(key)) {\n    seen.add(key);\n    unique.push(item);\n  }\n}\nreturn unique;"
+      },
+      "id": "deduplicate",
+      "name": "Deduplicate by Link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2000, 400]
+    },
+    {
+      "parameters": {
         "operation": "append",
-        "sheetId": "={{ $credentials.sheetId }}",
+        "sheetId": "1BkNebsZAgmoMv_gOuRRmjbkhmPSaPEMiqOZWhxAGaJY",
         "range": "A:H",
         "valueInputMode": "USER_ENTERED",
         "columns": {
@@ -294,27 +284,17 @@
           "categorie_ia": "={{ $json.categorie_ia }}",
           "score": "",
           "decision": "",
-          "commentaire": ""
+          "commentaire": "={{ $json.raison || '' }}"
         }
       },
       "id": "google-sheets-registre",
       "name": "Google Sheets Registre",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.2,
-      "position": [2000, 500],
+      "position": [2250, 400],
       "credentials": {
         "googleSheetsOAuth2Api": "Google Sheets Service Account"
       }
-    },
-    {
-      "parameters": {
-        "functionCode": "// Dédoublonnage simple sur lien\nconst items = $input.all();\nconst seen = new Set();\nconst unique = [];\nfor (const item of items) {\n  if (!seen.has(item.json.lien)) {\n    seen.add(item.json.lien);\n    unique.push(item);\n  }\n}\nreturn unique;"
-      },
-      "id": "deduplicate",
-      "name": "Deduplicate by Link",
-      "type": "n8n-nodes-base.function",
-      "typeVersion": 1,
-      "position": [1500, 600]
     }
   ],
   "connections": {
@@ -334,129 +314,59 @@
       ]
     },
     "CISA KEV (JSON)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 0 }]]
     },
     "NVD API (24h)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 1 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 1 }]]
     },
     "CERT-FR (RSS)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 2 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 2 }]]
     },
     "Drupal Security (RSS)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 3 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 3 }]]
     },
     "TYPO3 Security (RSS)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 4 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 4 }]]
     },
     "GeoServer GitHub Advisories": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 5 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 5 }]]
     },
     "PHP Security (RSS)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 6 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 6 }]]
     },
     "Apache HTTPD (page)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 7 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 7 }]]
     },
     "nginx (page)": {
-      "main": [
-        [
-          { "node": "Merge All Sources", "type": "main", "index": 8 }
-        ]
-      ]
+      "main": [[{ "node": "Merge All Sources", "type": "main", "index": 8 }]]
     },
     "Merge All Sources": {
-      "main": [
-        [
-          { "node": "Normalize Items", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Normalize Items", "type": "main", "index": 0 }]]
     },
     "Normalize Items": {
-      "main": [
-        [
-          { "node": "Classify with OpenAI (OpenRouter)", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Classify with OpenRouter", "type": "main", "index": 0 }]]
     },
-    "Classify with OpenAI (OpenRouter)": {
-      "main": [
-        [
-          { "node": "Parse AI Output", "type": "main", "index": 0 }
-        ]
-      ]
+    "Classify with OpenRouter": {
+      "main": [[{ "node": "Parse AI Output", "type": "main", "index": 0 }]]
     },
     "Parse AI Output": {
       "main": [
-        [
-          { "node": "Filter Urgent", "type": "main", "index": 0 }
-        ],
-        [
-          { "node": "Filter À lire", "type": "main", "index": 0 }
-        ],
-        [
-          { "node": "Filter Hors sujet", "type": "main", "index": 0 }
-        ]
+        [{ "node": "Filter Urgent", "type": "main", "index": 0 }],
+        [{ "node": "Filter À lire", "type": "main", "index": 0 }],
+        [{ "node": "Filter Hors sujet", "type": "main", "index": 0 }]
       ]
     },
     "Filter Urgent": {
-      "main": [
-        [
-          { "node": "Telegram Alerte Urgent", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Telegram Alerte Urgent", "type": "main", "index": 0 }]]
     },
     "Filter À lire": {
-      "main": [
-        [
-          { "node": "Deduplicate by Link", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Deduplicate by Link", "type": "main", "index": 0 }]]
     },
     "Filter Hors sujet": {
-      "main": [
-        [
-          { "node": "Deduplicate by Link", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Deduplicate by Link", "type": "main", "index": 0 }]]
     },
     "Deduplicate by Link": {
-      "main": [
-        [
-          { "node": "Google Sheets Registre", "type": "main", "index": 0 }
-        ]
-      ]
+      "main": [[{ "node": "Google Sheets Registre", "type": "main", "index": 0 }]]
     }
   },
   "active": false,
