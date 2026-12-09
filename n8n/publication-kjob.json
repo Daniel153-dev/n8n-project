@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-09T10:55:26.327Z",
+    "updatedAt": "2026-12-09T11:38:42.991Z",
     "createdAt": "2026-12-09T09:57:31.060Z",
     "id": "0Y2LquaFawcjHALq",
     "name": "Publication Brief",
@@ -74,25 +74,25 @@
           "resource": "databasePage",
           "dataSourceId": {
             "__rl": true,
+            "value": "43000e5f-60b2-8072-b9b8-000ba83b7506",
             "mode": "list",
-            "value": "",
-            "cachedResultName": "",
-            "cachedResultUrl": ""
+            "cachedResultName": "Briefs",
+            "cachedResultUrl": "https://app.notion.com/p/43000e5f60b280b5b383d22e9cd63055"
           },
           "title": "={{ $json.titre }}",
           "propertiesUi": {
             "propertyValues": [
               {
-                "key": "=Titre = {{ $json.titre }}"
+                "key": "Semaine|rich_text",
+                "textContent": "={{ $json.semaine }}"
               },
               {
-                "key": "=Semaine = {{ $json.semaine }}"
+                "key": "Nb urgents|number",
+                "numberValue": "={{ $json.nb_urgents }}"
               },
               {
-                "key": "=Nb urgents = {{ $json.nb_urgents }}"
-              },
-              {
-                "key": "=Lien GitHub = https://github.com/Daniel153-dev/n8n-project/blob/main/valides/{{ $json.filename }}"
+                "key": "Lien Github |url",
+                "urlValue": "=https://github.com/Daniel153-dev/n8n-project/blob/main/valides/{{ $json.filename }}"
               }
             ]
           },
@@ -112,6 +112,19 @@
             "name": "Notion account 3"
           }
         }
+      },
+      {
+        "parameters": {
+          "jsCode": "return [{ json: { notion_url: $json.url, titre: $('Code in JavaScript').first().json.titre } }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          0
+        ],
+        "id": "d765d89f-d9e3-495b-b3e9-7cdf4f290ceb",
+        "name": "Code in JavaScript1"
       }
     ],
     "connections": {
@@ -158,6 +171,17 @@
             }
           ]
         ]
+      },
+      "Create a database page": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "settings": {
@@ -170,9 +194,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "32c0eee0-1fd9-4a40-9282-0c63e6fc56a1",
+    "versionId": "4f0be1bd-5548-430a-95a5-cd0989ebbb97",
     "activeVersionId": null,
-    "versionCounter": 67,
+    "versionCounter": 82,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],
